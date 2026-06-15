@@ -1,0 +1,186 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e0129624-8d33-48c7-a548-860eccde6af3",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "laBtwBZlSzsJzykO",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Act as an intelligent executive assistant. Read the following email and extract key details.\nReturn ONLY a valid JSON object with exactly these 3 keys, and no extra text or markdown format:\n1. \"Category\" (Classify as: Internship, Job, Alert, Spam, or General)\n2. \"Summary\" (A strict 1-line summary of the email)\n3. \"Action_Required\" (Yes or No)\n\nEmail Content: {{ $json.snippet }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "74a97157-7be2-4810-bab7-e4037a68abac",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "VVqksmkFBOtlRMP4",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1VVvFzoaS3LlEiFPFtKfCx7zZZAfErHog1xAw91EWwv4",
+          "mode": "list",
+          "cachedResultName": "AI Email Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VVvFzoaS3LlEiFPFtKfCx7zZZAfErHog1xAw91EWwv4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VVvFzoaS3LlEiFPFtKfCx7zZZAfErHog1xAw91EWwv4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Summary": "={{ JSON.parse($json.content.parts[0].text).Summary }}\n",
+            "Category": "={{ JSON.parse($json.content.parts[0].text).Category }}",
+            "Action Needed": "={{ JSON.parse($json.content.parts[0].text).Action_Required }}",
+            "Sender": "={{ $('Gmail Trigger').item.json.From }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sender",
+              "displayName": "Sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Action Needed",
+              "displayName": "Action Needed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        0
+      ],
+      "id": "8a822e91-898d-480b-807c-51ec95e3419c",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IoLMoouOgOVJC2VU",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a3b54bff-ce3c-4e8b-9c85-33bf0de1e629",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "34559c33af25260ec2faafe5a0142195eed085e74907d4fb6e181d1329de6d91"
+  },
+  "nodeGroups": [],
+  "id": "BzBYE5i5PWbUDXO9",
+  "tags": []
+}
